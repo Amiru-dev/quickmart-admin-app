@@ -59,11 +59,11 @@
 
                 <ImageView
                     android:id="@+id/ivNotification"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
+                    android:layout_width="50dp"
+                    android:layout_height="50dp"
                     android:contentDescription="Notifications"
                     android:padding="8dp"
-                    android:src="@android:drawable/ic_popup_reminder"
+                    android:src="@drawable/ic_notification"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:tint="@color/white" />
