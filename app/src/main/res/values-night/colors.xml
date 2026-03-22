@@ -1,9 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Background & Surface -->
     <color name="background_light">@color/background_dark</color>
     <color name="surface_light">@color/surface_dark</color>
     <color name="card_light">@color/card_dark</color>
+
+    <!-- Text Colors -->
     <color name="text_primary_light">@color/text_primary_dark</color>
     <color name="text_secondary_light">@color/text_secondary_dark</color>
+
+    <!-- Divider -->
     <color name="divider_light">@color/divider_dark</color>
+
+    <!-- Primary color -->
+    <color name="primary">#4CAF50</color>
+    <color name="primary_dark">#388E3C</color>
+    <color name="primary_light">#81C784</color>
+    <color name="primary_variant">#66BB6A</color>
+
+    <!-- Secondary colors -->
+    <color name="secondary">#FFB300</color>
+    <color name="secondary_variant">#FFCA28</color>
+    <color name="accent">#1DE9B6</color>
+
+    <!-- Gradient colors for dark mode -->
+    <color name="gradient_start">#388E3C</color>
+    <color name="gradient_end">#81C784</color>
+
+    <!-- Shimmer colors for dark mode -->
+    <color name="shimmer_light">#3C3C3C</color>
+    <color name="shimmer_highlight">#4A4A4A</color>
 </resources>
