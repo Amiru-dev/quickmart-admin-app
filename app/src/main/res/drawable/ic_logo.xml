@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Background Circle with Gradient Effect -->
+    <group>
+        <!-- Main circle background -->
+        <path
+            android:fillColor="#10B981"
+            android:pathData="M100,100 m-85,0 a85,85 0 1,1 170,0 a85,85 0 1,1 -170,0" />
+
+        <!-- Top lighter overlay -->
+        <path
+            android:fillAlpha="0.6"
+            android:fillColor="#34D399"
+            android:pathData="M100,15
+                             Q170,15 185,85
+                             Q150,100 100,95
+                             Q50,100 15,85
+                             Q30,15 100,15 Z" />
+
+        <!-- Bottom darker overlay -->
+        <path
+            android:fillAlpha="0.5"
+            android:fillColor="#059669"
+            android:pathData="M100,185
+                             Q30,185 15,115
+                             Q50,100 100,105
+                             Q150,100 185,115
+                             Q170,185 100,185 Z" />
+
+        <!-- Subtle inner glow -->
+        <path
+            android:fillAlpha="0.15"
+            android:fillColor="#A7F3D0"
+            android:pathData="M100,100 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0" />
+    </group>
+
+    <!-- Shopping Bag Shadow -->
+    <path
+        android:fillAlpha="0.15"
+        android:fillColor="#000000"
+        android:pathData="M68,135
+                         L75,62
+                         Q78,52 88,52
+                         L112,52
+                         Q122,52 125,62
+                         L132,135
+                         Q134,142 126,145
+                         L74,145
+                         Q66,142 68,135 Z"
+        android:translateX="3"
+        android:translateY="3" />
+
+    <!-- Shopping Bag Body -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M68,130
+                         L75,57
+                         Q78,47 88,47
+                         L112,47
+                         Q122,47 125,57
+                         L132,130
+                         Q134,137 126,140
+                         L74,140
+                         Q66,137 68,130 Z" />
+
+    <!-- Bag Shine Effect -->
+    <path
+        android:fillAlpha="0.4"
+        android:fillColor="#FFFFFF"
+        android:pathData="M72,128
+                         L78,60
+                         Q80,52 86,52
+                         L94,52
+                         L88,128
+                         Z" />
+
+    <!-- Handle Left -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M88,47
+                         Q88,30 95,30
+                         L95,38
+                         Q92,38 92,47"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Handle Right -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M112,47
+                         Q112,30 105,30
+                         L105,38
+                         Q108,38 108,47"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Handle Top Connector -->
+    <path
+        android:pathData="M95,30 L105,30"
+        android:strokeWidth="5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Lightning Bolt (Quick Symbol) -->
+    <path
+        android:fillColor="#10B981"
+        android:pathData="M105,70 L92,70 L98,88 L86,88 L108,120 L102,95 L115,95 Z" />
+
+    <!-- Admin Badge Circle -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M130,125 m-18,0 a18,18 0 1,1 36,0 a18,18 0 1,1 -36,0" />
+
+    <!-- Admin Badge Shadow -->
+    <path
+        android:fillAlpha="0.1"
+        android:fillColor="#000000"
+        android:pathData="M130,125 m-18,0 a18,18 0 1,1 36,0 a18,18 0 1,1 -36,0"
+        android:translateX="1"
+        android:translateY="1" />
+
+    <!-- Admin Checkmark -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M122,125 L128,131 L140,118"
+        android:strokeWidth="4.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+
+    <!-- Sparkle Top Right -->
+    <path
+        android:fillColor="#FBBF24"
+        android:pathData="M155,45 L158,55 L168,58 L158,61 L155,71 L152,61 L142,58 L152,55 Z" />
+
+    <!-- Sparkle Left -->
+    <path
+        android:fillAlpha="0.9"
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,80 L42,87 L49,89 L42,91 L40,98 L38,91 L31,89 L38,87 Z" />
+
+    <!-- Small Sparkle Top Left -->
+    <path
+        android:fillAlpha="0.7"
+        android:fillColor="#FFFFFF"
+        android:pathData="M55,40 L56,44 L60,45 L56,46 L55,50 L54,46 L50,45 L54,44 Z" />
+
+    <!-- Dot Accent -->
+    <path
+        android:fillAlpha="0.6"
+        android:fillColor="#FFFFFF"
+        android:pathData="M165,90 m-4,0 a4,4 0 1,1 8,0 a4,4 0 1,1 -8,0" />
+
+</vector>

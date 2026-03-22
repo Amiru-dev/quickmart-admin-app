@@ -9,7 +9,7 @@
     android:padding="32dp"
     android:visibility="gone">
 
-    <!-- Lottie Animation (if you have the JSON file) -->
+    <!-- Lottie Animation (JSON file) -->
     <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/lottieEmpty"
         android:layout_width="200dp"
