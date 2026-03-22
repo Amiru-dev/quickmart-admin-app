@@ -72,10 +72,20 @@ public class OrdersFragment extends Fragment {
     private void setupFilterChips(View view) {
         android.widget.HorizontalScrollView scrollView = new android.widget.HorizontalScrollView(requireContext());
         scrollView.setHorizontalScrollBarEnabled(false);
-        scrollView.setPadding(32, 0, 32, 16);
+        scrollView.setClipToPadding(false);
+        scrollView.setClipChildren(false);
+
+        scrollView.setPadding(
+                dpToPx(16),
+                dpToPx(8),
+                dpToPx(16),
+                dpToPx(12)
+        );
 
         LinearLayout chipContainer = new LinearLayout(requireContext());
         chipContainer.setOrientation(LinearLayout.HORIZONTAL);
+        chipContainer.setClipToPadding(false);
+        chipContainer.setClipChildren(false);
 
         String[] filters = {"ALL", "PENDING", "CONFIRMED", "PACKED", "DELIVERED", "CANCELLED"};
         String[] labels = {"All", "Pending", "Confirmed", "Packed", "Delivered", "Cancelled"};
@@ -90,20 +100,34 @@ public class OrdersFragment extends Fragment {
             chip.setTextColor(getResources().getColor(R.color.text_primary_light, null));
             chip.setCheckedIconVisible(false);
 
+            chip.setChipStrokeColorResource(R.color.divider_light);
+            chip.setChipStrokeWidth(dpToPx(1));
+
+            if ("ALL".equals(filter)) {
+                chip.setChipBackgroundColorResource(R.color.primary);
+                chip.setTextColor(getResources().getColor(android.R.color.white, null));
+            }
+
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
             );
-            params.setMarginEnd(12);
+            params.setMarginEnd(dpToPx(8));
+            params.bottomMargin = dpToPx(4);
             chip.setLayoutParams(params);
 
             chip.setOnClickListener(v -> {
                 currentFilter = filter;
-                // Uncheck all chips
+                // Update all chips appearance
                 for (int j = 0; j < chipContainer.getChildCount(); j++) {
-                    ((Chip) chipContainer.getChildAt(j)).setChecked(false);
+                    Chip c = (Chip) chipContainer.getChildAt(j);
+                    c.setChecked(false);
+                    c.setChipBackgroundColorResource(R.color.surface_light);
+                    c.setTextColor(getResources().getColor(R.color.text_primary_light, null));
                 }
                 chip.setChecked(true);
+                chip.setChipBackgroundColorResource(R.color.primary);
+                chip.setTextColor(getResources().getColor(android.R.color.white, null));
                 loadOrders();
             });
 
@@ -111,6 +135,18 @@ public class OrdersFragment extends Fragment {
         }
 
         scrollView.addView(chipContainer);
+
+        LinearLayout scrollWrapper = new LinearLayout(requireContext());
+        scrollWrapper.setOrientation(LinearLayout.VERTICAL);
+        scrollWrapper.setClipToPadding(false);
+        scrollWrapper.setClipChildren(false);
+
+        LinearLayout.LayoutParams wrapperParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        scrollWrapper.setLayoutParams(wrapperParams);
+        scrollWrapper.addView(scrollView);
 
         // Insert after title
         TextView tvTitle = view.findViewById(R.id.tvTitle);
@@ -123,8 +159,12 @@ public class OrdersFragment extends Fragment {
             }
         }
         if (titleIndex >= 0) {
-            parent.addView(scrollView, titleIndex + 1);
+            parent.addView(scrollWrapper, titleIndex + 1);
         }
+    }
+
+    private int dpToPx(int dp) {
+        return (int) (dp * getResources().getDisplayMetrics().density);
     }
 
     private void loadOrders() {
