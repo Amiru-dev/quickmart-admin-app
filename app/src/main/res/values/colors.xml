@@ -59,4 +59,10 @@
     <color name="orders_chart">#2196F3</color>
     <color name="customers_chart">#FF9800</color>
     <color name="riders_chart">#9C27B0</color>
+
+    <color name="ic_launcher_background_start">#34D399</color>
+    <color name="ic_launcher_background_center">#10B981</color>
+    <color name="ic_launcher_background_end">#059669</color>
+    <color name="ic_launcher_foreground">#FFFFFF</color>
+    <color name="ic_launcher_accent">#FBBF24</color>
 </resources>
