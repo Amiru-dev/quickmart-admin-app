@@ -94,7 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="28dp"
-                app:startIconDrawable="@android:drawable/ic_menu_myplaces"
+                app:startIconDrawable="@drawable/ic_user"
                 app:startIconTint="@color/primary">
 
                 <com.google.android.material.textfield.TextInputEditText

@@ -124,7 +124,7 @@ public class LoginActivity extends AppCompatActivity {
                 auth.getProfileImageUrl()
         );
 
-        Toast.makeText(this, "Welcome, " + auth.getFirstName() + "!", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Welcome, " + auth.getLastName() + "!", Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(this, MainActivity.class);
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);

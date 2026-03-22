@@ -14,7 +14,7 @@
         android:title="@string/nav_products" />
     <item
         android:id="@+id/nav_users"
-        android:icon="@drawable/ic_users"
+        android:icon="@drawable/ic_riders"
         android:title="@string/nav_users" />
     <item
         android:id="@+id/nav_settings"
