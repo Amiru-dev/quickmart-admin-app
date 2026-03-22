@@ -23,6 +23,7 @@ import com.sparkflow.quickmart.admin.data.model.AssignRiderRequest;
 import com.sparkflow.quickmart.admin.data.model.OrderResponse;
 import com.sparkflow.quickmart.admin.data.model.RiderResponse;
 import com.sparkflow.quickmart.admin.util.Constants;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,8 +57,12 @@ public class AssignRiderActivity extends AppCompatActivity {
         loadAvailableRiders();
     }
 
+    private EmptyStateHelper emptyStateHelper;
+
     private void loadAvailableRiders() {
         progressBar.setVisibility(View.VISIBLE);
+        if (emptyStateHelper != null) emptyStateHelper.hide();
+
         ApiClient.getApiService().getAvailableRiders().enqueue(new Callback<ApiResponse<List<RiderResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<RiderResponse>>> call,
@@ -67,16 +72,41 @@ public class AssignRiderActivity extends AppCompatActivity {
                     riderList.clear();
                     riderList.addAll(response.body().getData());
                     recyclerView.setAdapter(new AssignAdapter());
-                    tvEmpty.setVisibility(riderList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (riderList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        ensureEmptyState();
+                        emptyStateHelper.show(
+                                "No Riders Available",
+                                "No riders are currently online.\nPlease wait for riders to come online.",
+                                "Refresh",
+                                v -> loadAvailableRiders()
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        if (emptyStateHelper != null) emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<RiderResponse>>> call, Throwable t) {
                 progressBar.setVisibility(View.GONE);
-                Toast.makeText(AssignRiderActivity.this, "Failed to load", Toast.LENGTH_SHORT).show();
+                ensureEmptyState();
+                emptyStateHelper.show(
+                        "Connection Error",
+                        "Could not load riders.\nPlease check your connection.",
+                        "Try Again",
+                        v -> loadAvailableRiders()
+                );
             }
         });
+    }
+
+    private void ensureEmptyState() {
+        if (emptyStateHelper == null) {
+            emptyStateHelper = new EmptyStateHelper(findViewById(android.R.id.content));
+        }
     }
 
     private void confirmAssign(RiderResponse rider) {

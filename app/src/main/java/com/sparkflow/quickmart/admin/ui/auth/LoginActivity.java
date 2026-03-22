@@ -124,6 +124,7 @@ public class LoginActivity extends AppCompatActivity {
                 auth.getProfileImageUrl()
         );
 
+        sendDeviceToken(auth.getUserId());
         Toast.makeText(this, "Welcome, " + auth.getLastName() + "!", Toast.LENGTH_SHORT).show();
 
         Intent intent = new Intent(this, MainActivity.class);
@@ -152,5 +153,24 @@ public class LoginActivity extends AppCompatActivity {
         shake.setRepeatCount(5);
         shake.setRepeatMode(android.view.animation.Animation.REVERSE);
         tvError.startAnimation(shake);
+    }
+
+    private void sendDeviceToken(long userId) {
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> {
+                    PreferenceManager.getInstance().setDeviceToken(token);
+                    java.util.Map<String, String> body = new java.util.HashMap<>();
+                    body.put("deviceToken", token);
+                    ApiClient.getApiService().updateDeviceToken(userId, body)
+                            .enqueue(new Callback<ApiResponse<Void>>() {
+                                @Override
+                                public void onResponse(Call<ApiResponse<Void>> call, Response<ApiResponse<Void>> response) {
+                                }
+
+                                @Override
+                                public void onFailure(Call<ApiResponse<Void>> call, Throwable t) {
+                                }
+                            });
+                });
     }
 }

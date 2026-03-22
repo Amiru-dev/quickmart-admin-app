@@ -114,10 +114,21 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         if (event.sensor.getType() == Sensor.TYPE_PROXIMITY) {
             float distance = event.values[0];
             if (distance < (proximitySensor != null ? proximitySensor.getMaximumRange() : 5)) {
-                // Phone in pocket - dim screen
                 getWindow().getDecorView().setAlpha(0.1f);
             } else {
                 getWindow().getDecorView().setAlpha(1.0f);
+            }
+        } else if (event.sensor.getType() == Sensor.TYPE_LIGHT) {
+            float lux = event.values[0];
+            int currentMode = getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+
+            if (lux < 10 && currentMode != android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+            } else if (lux > 50 && currentMode != android.content.res.Configuration.UI_MODE_NIGHT_NO) {
+                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
+                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
             }
         }
     }

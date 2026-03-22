@@ -1,7 +1,10 @@
 package com.sparkflow.quickmart.admin.ui.main.fragments;
 
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,7 +28,9 @@ import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.DashboardResponse;
 import com.sparkflow.quickmart.admin.data.preferences.PreferenceManager;
+import com.sparkflow.quickmart.admin.sensor.ShakeDetector;
 import com.sparkflow.quickmart.admin.ui.analytics.AnalyticsActivity;
+import com.sparkflow.quickmart.admin.ui.category.CategoriesActivity;
 import com.sparkflow.quickmart.admin.ui.main.MainActivity;
 import com.sparkflow.quickmart.admin.ui.notifications.NotificationsActivity;
 import com.sparkflow.quickmart.admin.ui.rider.PendingRidersActivity;
@@ -38,6 +43,7 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -50,6 +56,9 @@ public class DashboardFragment extends Fragment {
     private TextView tvTotalRevenue, tvTotalOrders, tvTotalCustomers, tvActiveRiders;
     private TextView tvPendingOrders, tvTodayOrders, tvDeliveredOrders, tvTotalProducts;
     private BarChart revenueChart;
+    private SensorManager sensorManager;
+    private Sensor accelerometer;
+    private ShakeDetector shakeDetector;
 
     @Nullable
     @Override
@@ -65,7 +74,9 @@ public class DashboardFragment extends Fragment {
         setupHeader();
         setupQuickActions(view);
         setupSwipeRefresh();
+        setupShakeDetector();
         loadDashboard();
+        loadUnreadCount(view);
     }
 
     private void initViews(View view) {
@@ -102,11 +113,8 @@ public class DashboardFragment extends Fragment {
     }
 
     private void setupQuickActions(View view) {
-        view.findViewById(R.id.actionProducts).setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).navigateToProducts();
-            }
-        });
+        view.findViewById(R.id.actionCategories).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), CategoriesActivity.class)));
 
         view.findViewById(R.id.actionOrders).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
@@ -126,6 +134,20 @@ public class DashboardFragment extends Fragment {
         swipeRefresh.setOnRefreshListener(this::loadDashboard);
     }
 
+    private void setupShakeDetector() {
+        sensorManager = (SensorManager) requireContext().getSystemService(Context.SENSOR_SERVICE);
+        if (sensorManager != null) {
+            accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+            shakeDetector = new ShakeDetector();
+            shakeDetector.setOnShakeListener(() -> {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "🔄 Refreshing...", Toast.LENGTH_SHORT).show();
+                    loadDashboard();
+                }
+            });
+        }
+    }
+
     private void loadDashboard() {
         swipeRefresh.setRefreshing(true);
 
@@ -133,6 +155,7 @@ public class DashboardFragment extends Fragment {
             @Override
             public void onResponse(Call<ApiResponse<DashboardResponse>> call,
                                    Response<ApiResponse<DashboardResponse>> response) {
+                if (!isAdded()) return;
                 swipeRefresh.setRefreshing(false);
 
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
@@ -144,6 +167,7 @@ public class DashboardFragment extends Fragment {
 
             @Override
             public void onFailure(Call<ApiResponse<DashboardResponse>> call, Throwable t) {
+                if (!isAdded()) return;
                 swipeRefresh.setRefreshing(false);
                 Toast.makeText(requireContext(), "Connection error", Toast.LENGTH_SHORT).show();
             }
@@ -200,13 +224,47 @@ public class DashboardFragment extends Fragment {
         XAxis xAxis = revenueChart.getXAxis();
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setGranularity(1f);
-        xAxis.setValueFormatter(new IndexAxisValueFormatter(new String[]{"Today", "Week", "Month", "Total"}));
+        xAxis.setValueFormatter(new IndexAxisValueFormatter(
+                new String[]{"Today", "Week", "Month", "Total"}));
         xAxis.setDrawGridLines(false);
 
         revenueChart.getAxisLeft().setDrawGridLines(false);
         revenueChart.getAxisRight().setEnabled(false);
-
         revenueChart.invalidate();
+    }
+
+    private void loadUnreadCount(View view) {
+        long userId = PreferenceManager.getInstance().getUserId();
+        ApiClient.getApiService().getUnreadCount(userId).enqueue(
+                new Callback<ApiResponse<Map<String, Long>>>() {
+                    @Override
+                    public void onResponse(Call<ApiResponse<Map<String, Long>>> call,
+                                           Response<ApiResponse<Map<String, Long>>> response) {
+                        if (!isAdded()) return;
+                        if (response.isSuccessful() && response.body() != null
+                                && response.body().isSuccess()) {
+                            Map<String, Long> data = response.body().getData();
+                            Long count = data != null ? data.get("count") : null;
+                            updateNotificationBadge(view, count != null ? count : 0);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<ApiResponse<Map<String, Long>>> call, Throwable t) {
+                    }
+                });
+    }
+
+    private void updateNotificationBadge(View view, long count) {
+        TextView badge = view.findViewById(R.id.tvBadge);
+        if (badge != null) {
+            if (count > 0) {
+                badge.setVisibility(View.VISIBLE);
+                badge.setText(count > 99 ? "99+" : String.valueOf(count));
+            } else {
+                badge.setVisibility(View.GONE);
+            }
+        }
     }
 
     private String formatCurrency(BigDecimal value) {
@@ -225,5 +283,17 @@ public class DashboardFragment extends Fragment {
     public void onResume() {
         super.onResume();
         loadDashboard();
+        if (sensorManager != null && accelerometer != null && shakeDetector != null) {
+            sensorManager.registerListener(shakeDetector, accelerometer,
+                    SensorManager.SENSOR_DELAY_UI);
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        if (sensorManager != null && shakeDetector != null) {
+            sensorManager.unregisterListener(shakeDetector);
+        }
     }
 }

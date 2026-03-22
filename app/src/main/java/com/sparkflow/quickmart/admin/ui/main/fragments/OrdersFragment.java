@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
+import com.google.android.material.chip.Chip;
 import com.sparkflow.quickmart.admin.R;
 import com.sparkflow.quickmart.admin.adapter.OrderAdapter;
 import com.sparkflow.quickmart.admin.data.api.ApiClient;
@@ -35,6 +37,7 @@ public class OrdersFragment extends Fragment {
     private OrderAdapter adapter;
     private List<OrderResponse> orderList = new ArrayList<>();
     private EmptyStateHelper emptyStateHelper;
+    private String currentFilter = "ALL";
 
     @Nullable
     @Override
@@ -62,53 +65,139 @@ public class OrdersFragment extends Fragment {
         swipeRefresh.setColorSchemeResources(R.color.primary);
         swipeRefresh.setOnRefreshListener(this::loadOrders);
 
+        setupFilterChips(view);
         loadOrders();
+    }
+
+    private void setupFilterChips(View view) {
+        android.widget.HorizontalScrollView scrollView = new android.widget.HorizontalScrollView(requireContext());
+        scrollView.setHorizontalScrollBarEnabled(false);
+        scrollView.setPadding(32, 0, 32, 16);
+
+        LinearLayout chipContainer = new LinearLayout(requireContext());
+        chipContainer.setOrientation(LinearLayout.HORIZONTAL);
+
+        String[] filters = {"ALL", "PENDING", "CONFIRMED", "PACKED", "DELIVERED", "CANCELLED"};
+        String[] labels = {"All", "Pending", "Confirmed", "Packed", "Delivered", "Cancelled"};
+
+        for (int i = 0; i < filters.length; i++) {
+            String filter = filters[i];
+            Chip chip = new Chip(requireContext());
+            chip.setText(labels[i]);
+            chip.setCheckable(true);
+            chip.setChecked("ALL".equals(filter));
+            chip.setChipBackgroundColorResource(R.color.surface_light);
+            chip.setTextColor(getResources().getColor(R.color.text_primary_light, null));
+            chip.setCheckedIconVisible(false);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            );
+            params.setMarginEnd(12);
+            chip.setLayoutParams(params);
+
+            chip.setOnClickListener(v -> {
+                currentFilter = filter;
+                // Uncheck all chips
+                for (int j = 0; j < chipContainer.getChildCount(); j++) {
+                    ((Chip) chipContainer.getChildAt(j)).setChecked(false);
+                }
+                chip.setChecked(true);
+                loadOrders();
+            });
+
+            chipContainer.addView(chip);
+        }
+
+        scrollView.addView(chipContainer);
+
+        // Insert after title
+        TextView tvTitle = view.findViewById(R.id.tvTitle);
+        ViewGroup parent = (ViewGroup) tvTitle.getParent();
+        int titleIndex = -1;
+        for (int i = 0; i < parent.getChildCount(); i++) {
+            if (parent.getChildAt(i) == tvTitle) {
+                titleIndex = i;
+                break;
+            }
+        }
+        if (titleIndex >= 0) {
+            parent.addView(scrollView, titleIndex + 1);
+        }
     }
 
     private void loadOrders() {
         swipeRefresh.setRefreshing(true);
         emptyStateHelper.hide();
+        recyclerView.setVisibility(View.VISIBLE);
 
-        ApiClient.getApiService().getAllOrders().enqueue(new Callback<ApiResponse<List<OrderResponse>>>() {
+        Callback<ApiResponse<List<OrderResponse>>> callback = new Callback<ApiResponse<List<OrderResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<OrderResponse>>> call,
                                    Response<ApiResponse<List<OrderResponse>>> response) {
+                if (!isAdded()) return;
                 swipeRefresh.setRefreshing(false);
+
                 if (response.isSuccessful() && response.body() != null && response.body().isSuccess()) {
                     orderList.clear();
-                    orderList.addAll(response.body().getData());
+                    List<OrderResponse> data = response.body().getData();
+                    if (data != null) {
+                        orderList.addAll(data);
+                    }
                     adapter.notifyDataSetChanged();
 
                     if (orderList.isEmpty()) {
                         recyclerView.setVisibility(View.GONE);
-                        emptyStateHelper.show(
-                                "No Orders Yet",
-                                "When customers place orders,\nthey will appear here.",
-                                "Refresh",
-                                v -> loadOrders()
-                        );
+                        String emptyTitle;
+                        String emptyMsg;
+
+                        if ("ALL".equals(currentFilter)) {
+                            emptyTitle = "No Orders Yet";
+                            emptyMsg = "When customers place orders,\nthey will appear here.";
+                        } else {
+                            emptyTitle = "No " + currentFilter.replace("_", " ") + " Orders";
+                            emptyMsg = "There are no orders with\n" +
+                                    currentFilter.replace("_", " ").toLowerCase() + " status.";
+                        }
+
+                        emptyStateHelper.show(emptyTitle, emptyMsg, "Refresh", v -> loadOrders());
                     } else {
                         recyclerView.setVisibility(View.VISIBLE);
                         emptyStateHelper.hide();
                     }
+                } else {
+                    handleLoadError();
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<OrderResponse>>> call, Throwable t) {
+                if (!isAdded()) return;
                 swipeRefresh.setRefreshing(false);
-                if (orderList.isEmpty()) {
-                    emptyStateHelper.show(
-                            "Connection Error",
-                            "Could not load orders.\nPlease check your internet connection.",
-                            "Try Again",
-                            v -> loadOrders()
-                    );
-                } else {
-                    Toast.makeText(requireContext(), "Failed to refresh", Toast.LENGTH_SHORT).show();
-                }
+                handleLoadError();
             }
-        });
+        };
+
+        if ("ALL".equals(currentFilter)) {
+            ApiClient.getApiService().getAllOrders().enqueue(callback);
+        } else {
+            ApiClient.getApiService().getOrdersByStatus(currentFilter).enqueue(callback);
+        }
+    }
+
+    private void handleLoadError() {
+        if (orderList.isEmpty()) {
+            recyclerView.setVisibility(View.GONE);
+            emptyStateHelper.show(
+                    "Connection Error",
+                    "Could not load orders.\nPlease check your internet connection.",
+                    "Try Again",
+                    v -> loadOrders()
+            );
+        } else {
+            Toast.makeText(requireContext(), "Failed to refresh", Toast.LENGTH_SHORT).show();
+        }
     }
 
     @Override

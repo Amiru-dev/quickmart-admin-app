@@ -18,6 +18,7 @@ import com.sparkflow.quickmart.admin.adapter.CategoryAdapter;
 import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.CategoryResponse;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,6 +34,7 @@ public class CategoriesActivity extends AppCompatActivity {
     private TextView tvEmpty;
     private CategoryAdapter adapter;
     private List<CategoryResponse> categoryList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,11 +59,15 @@ public class CategoriesActivity extends AppCompatActivity {
         findViewById(R.id.fab).setOnClickListener(v ->
                 startActivity(new Intent(this, AddEditCategoryActivity.class)));
 
+        emptyStateHelper = new EmptyStateHelper(findViewById(android.R.id.content));
+
         loadCategories();
     }
 
     private void loadCategories() {
         swipeRefresh.setRefreshing(true);
+        if (emptyStateHelper != null) emptyStateHelper.hide();
+
         ApiClient.getApiService().getAllCategories().enqueue(new Callback<ApiResponse<List<CategoryResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<CategoryResponse>>> call,
@@ -71,14 +77,35 @@ public class CategoriesActivity extends AppCompatActivity {
                     categoryList.clear();
                     categoryList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(categoryList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (categoryList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        emptyStateHelper.show(
+                                "No Categories",
+                                "Create categories to organize\nyour products.",
+                                "Add Category",
+                                v -> startActivity(new Intent(CategoriesActivity.this, AddEditCategoryActivity.class))
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<CategoryResponse>>> call, Throwable t) {
                 swipeRefresh.setRefreshing(false);
-                Toast.makeText(CategoriesActivity.this, "Failed to load", Toast.LENGTH_SHORT).show();
+                if (categoryList.isEmpty()) {
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load categories.\nPlease check your connection.",
+                            "Try Again",
+                            v -> loadCategories()
+                    );
+                } else {
+                    Toast.makeText(CategoriesActivity.this, "Failed to load", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

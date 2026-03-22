@@ -29,7 +29,7 @@
                     android:text="Good Morning"
                     android:textColor="#CCFFFFFF"
                     android:textSize="14sp"
-                    app:layout_constraintEnd_toStartOf="@id/ivNotification"
+                    app:layout_constraintEnd_toStartOf="@id/notificationContainer"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -42,7 +42,7 @@
                     android:textColor="@color/white"
                     android:textSize="22sp"
                     android:textStyle="bold"
-                    app:layout_constraintEnd_toStartOf="@id/ivNotification"
+                    app:layout_constraintEnd_toStartOf="@id/notificationContainer"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvGreeting" />
 
@@ -53,20 +53,39 @@
                     android:layout_marginTop="4dp"
                     android:textColor="#AAFFFFFF"
                     android:textSize="12sp"
-                    app:layout_constraintEnd_toStartOf="@id/ivNotification"
+                    app:layout_constraintEnd_toStartOf="@id/notificationContainer"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/tvAdminName" />
 
-                <ImageView
-                    android:id="@+id/ivNotification"
-                    android:layout_width="50dp"
-                    android:layout_height="50dp"
-                    android:contentDescription="Notifications"
-                    android:padding="8dp"
-                    android:src="@drawable/ic_notification"
+                <!-- Notification icon with badge -->
+                <FrameLayout
+                    android:id="@+id/notificationContainer"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
                     app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/white" />
+                    app:layout_constraintTop_toTopOf="parent">
+
+                    <ImageView
+                        android:id="@+id/ivNotification"
+                        android:layout_width="50dp"
+                        android:layout_height="50dp"
+                        android:contentDescription="Notifications"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_notification"
+                        app:tint="@color/white" />
+
+                    <TextView
+                        android:id="@+id/tvBadge"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="top|end"
+                        android:background="@drawable/bg_badge"
+                        android:gravity="center"
+                        android:textColor="@color/white"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -80,7 +99,6 @@
                 android:orientation="horizontal"
                 android:weightSum="2">
 
-                <!-- Revenue Card -->
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardRevenue"
                     android:layout_width="0dp"
@@ -121,7 +139,6 @@
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
-                <!-- Orders Card -->
                 <androidx.cardview.widget.CardView
                     android:id="@+id/cardOrders"
                     android:layout_width="0dp"
@@ -173,7 +190,6 @@
                 android:orientation="horizontal"
                 android:weightSum="2">
 
-                <!-- Customers Card -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -213,7 +229,6 @@
                     </LinearLayout>
                 </androidx.cardview.widget.CardView>
 
-                <!-- Riders Card -->
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -269,6 +284,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
+                android:clipToPadding="false"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
                 android:scrollbars="none">
@@ -278,7 +294,6 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <!-- Pending -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
@@ -311,7 +326,6 @@
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Today -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
@@ -344,7 +358,6 @@
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Delivered -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
@@ -377,7 +390,6 @@
                         </LinearLayout>
                     </androidx.cardview.widget.CardView>
 
-                    <!-- Products -->
                     <androidx.cardview.widget.CardView
                         android:layout_width="100dp"
                         android:layout_height="wrap_content"
@@ -460,7 +472,7 @@
                 android:weightSum="4">
 
                 <LinearLayout
-                    android:id="@+id/actionProducts"
+                    android:id="@+id/actionCategories"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -471,14 +483,14 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🛒"
+                        android:text="📂"
                         android:textSize="28sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Products"
+                        android:text="Categories"
                         android:textColor="@color/text_secondary_light"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -556,12 +568,10 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Bottom spacing -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="16dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

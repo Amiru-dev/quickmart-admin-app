@@ -40,10 +40,11 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         OrderResponse order = orders.get(position);
 
         holder.tvOrderNumber.setText("#" + order.getOrderNumber());
-        holder.tvCustomerName.setText(order.getCustomerName());
+        holder.tvCustomerName.setText(order.getCustomerName() +
+                " • " + (order.getItems() != null ? order.getItems().size() : 0) + " items");
         holder.tvAmount.setText("LKR " + (order.getTotalAmount() != null ? order.getTotalAmount().toPlainString() : "0"));
-        holder.tvStatus.setText(order.getOrderStatus());
-        holder.tvPayment.setText(order.getPaymentMethod());
+        holder.tvStatus.setText(formatStatus(order.getOrderStatus()));
+        holder.tvPayment.setText(formatPayment(order.getPaymentMethod()) + " • " + formatDate(order.getOrderedAt()));
 
         int statusColor = getStatusColor(order.getOrderStatus());
         holder.tvStatus.setTextColor(context.getColor(statusColor));
@@ -53,6 +54,27 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
             intent.putExtra(Constants.EXTRA_ORDER_ID, order.getId());
             context.startActivity(intent);
         });
+    }
+
+    private String formatStatus(String status) {
+        if (status == null) return "";
+        return status.replace("_", " ");
+    }
+
+    private String formatPayment(String method) {
+        if ("COD".equals(method)) return "💵 COD";
+        if ("PAYHERE".equals(method)) return "💳 PayHere";
+        return method != null ? method : "";
+    }
+
+    private String formatDate(String dateStr) {
+        if (dateStr == null) return "";
+        try {
+            String[] parts = dateStr.split("T");
+            return parts[0];
+        } catch (Exception e) {
+            return dateStr.length() > 10 ? dateStr.substring(0, 10) : dateStr;
+        }
     }
 
     @Override
