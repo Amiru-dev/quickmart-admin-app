@@ -14,6 +14,9 @@ import android.view.animation.AnimationSet;
 import android.view.animation.ScaleAnimation;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.sparkflow.quickmart.admin.R;
 import com.sparkflow.quickmart.admin.data.preferences.PreferenceManager;
@@ -27,6 +30,10 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Hide status bar and navigation bar
+        hideSystemUI();
+
         setContentView(R.layout.activity_splash);
 
         animateSplash();
@@ -34,10 +41,28 @@ public class SplashActivity extends AppCompatActivity {
         new Handler(Looper.getMainLooper()).postDelayed(this::navigateNext, 2000);
     }
 
+    private void hideSystemUI() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        WindowInsetsControllerCompat controller = new WindowInsetsControllerCompat(
+                getWindow(),
+                getWindow().getDecorView()
+        );
+
+        // Hide status bar and navigation bar
+        controller.hide(WindowInsetsCompat.Type.systemBars());
+
+        // Bars will appear temporarily on swipe, then hide again
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        );
+    }
+
     private void animateSplash() {
         View logo = findViewById(R.id.ivLogo);
         View appName = findViewById(R.id.tvAppName);
         View subtitle = findViewById(R.id.tvSubtitle);
+        View progressBar = findViewById(R.id.progressBar);
 
         // Scale + fade in for logo
         AnimationSet logoAnim = new AnimationSet(true);
@@ -60,6 +85,12 @@ public class SplashActivity extends AppCompatActivity {
         subtitleFade.setDuration(800);
         subtitleFade.setStartOffset(600);
         subtitle.startAnimation(subtitleFade);
+
+        // Fade in for progress bar
+        AlphaAnimation progressFade = new AlphaAnimation(0f, 1f);
+        progressFade.setDuration(800);
+        progressFade.setStartOffset(800);
+        progressBar.startAnimation(progressFade);
     }
 
     private void navigateNext() {
