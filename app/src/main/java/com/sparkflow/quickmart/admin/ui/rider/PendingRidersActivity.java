@@ -1,9 +1,7 @@
 package com.sparkflow.quickmart.admin.ui.rider;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,6 +15,7 @@ import com.sparkflow.quickmart.admin.adapter.RiderAdapter;
 import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.RiderResponse;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,9 +28,9 @@ public class PendingRidersActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
     private SwipeRefreshLayout swipeRefresh;
-    private TextView tvEmpty;
     private RiderAdapter adapter;
     private List<RiderResponse> riderList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -43,7 +42,6 @@ public class PendingRidersActivity extends AppCompatActivity {
 
         swipeRefresh = findViewById(R.id.swipeRefresh);
         recyclerView = findViewById(R.id.recyclerView);
-        tvEmpty = findViewById(R.id.tvEmpty);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new RiderAdapter(this, riderList);
@@ -61,6 +59,8 @@ public class PendingRidersActivity extends AppCompatActivity {
 
     private void loadPendingRiders() {
         swipeRefresh.setRefreshing(true);
+        if (emptyStateHelper != null) emptyStateHelper.hide();
+
         ApiClient.getApiService().getPendingRiders().enqueue(new Callback<ApiResponse<List<RiderResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<RiderResponse>>> call,
@@ -70,15 +70,45 @@ public class PendingRidersActivity extends AppCompatActivity {
                     riderList.clear();
                     riderList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(riderList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (riderList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        ensureEmptyState();
+                        emptyStateHelper.show(
+                                "No Pending Riders",
+                                "All rider registrations have been\nreviewed. Great job! 🎉",
+                                "Refresh",
+                                v -> loadPendingRiders()
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        if (emptyStateHelper != null) emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<RiderResponse>>> call, Throwable t) {
                 swipeRefresh.setRefreshing(false);
-                Toast.makeText(PendingRidersActivity.this, "Failed to load", Toast.LENGTH_SHORT).show();
+                if (riderList.isEmpty()) {
+                    ensureEmptyState();
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load pending riders.\nPlease check your connection.",
+                            "Try Again",
+                            v -> loadPendingRiders()
+                    );
+                } else {
+                    Toast.makeText(PendingRidersActivity.this, "Failed to refresh", Toast.LENGTH_SHORT).show();
+                }
             }
         });
+    }
+
+    private void ensureEmptyState() {
+        if (emptyStateHelper == null) {
+            View root = findViewById(android.R.id.content);
+            emptyStateHelper = new EmptyStateHelper(root);
+        }
     }
 }

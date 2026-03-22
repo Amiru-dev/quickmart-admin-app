@@ -19,6 +19,7 @@ import com.sparkflow.quickmart.admin.adapter.OrderAdapter;
 import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.OrderResponse;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,9 +32,9 @@ public class OrdersFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private SwipeRefreshLayout swipeRefresh;
-    private TextView tvEmpty;
     private OrderAdapter adapter;
     private List<OrderResponse> orderList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
 
     @Nullable
     @Override
@@ -48,10 +49,11 @@ public class OrdersFragment extends Fragment {
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         recyclerView = view.findViewById(R.id.recyclerView);
-        tvEmpty = view.findViewById(R.id.tvEmpty);
 
         TextView tvTitle = view.findViewById(R.id.tvTitle);
         tvTitle.setText(R.string.orders);
+
+        emptyStateHelper = new EmptyStateHelper(view);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
         adapter = new OrderAdapter(requireContext(), orderList);
@@ -65,6 +67,8 @@ public class OrdersFragment extends Fragment {
 
     private void loadOrders() {
         swipeRefresh.setRefreshing(true);
+        emptyStateHelper.hide();
+
         ApiClient.getApiService().getAllOrders().enqueue(new Callback<ApiResponse<List<OrderResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<OrderResponse>>> call,
@@ -74,14 +78,35 @@ public class OrdersFragment extends Fragment {
                     orderList.clear();
                     orderList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(orderList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (orderList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        emptyStateHelper.show(
+                                "No Orders Yet",
+                                "When customers place orders,\nthey will appear here.",
+                                "Refresh",
+                                v -> loadOrders()
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<OrderResponse>>> call, Throwable t) {
                 swipeRefresh.setRefreshing(false);
-                Toast.makeText(requireContext(), "Failed to load orders", Toast.LENGTH_SHORT).show();
+                if (orderList.isEmpty()) {
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load orders.\nPlease check your internet connection.",
+                            "Try Again",
+                            v -> loadOrders()
+                    );
+                } else {
+                    Toast.makeText(requireContext(), "Failed to refresh", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

@@ -21,6 +21,7 @@ import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.RiderResponse;
 import com.sparkflow.quickmart.admin.ui.rider.PendingRidersActivity;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +34,9 @@ public class UsersFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private SwipeRefreshLayout swipeRefresh;
-    private TextView tvEmpty;
     private RiderAdapter adapter;
     private List<RiderResponse> riderList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
 
     @Nullable
     @Override
@@ -50,10 +51,11 @@ public class UsersFragment extends Fragment {
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         recyclerView = view.findViewById(R.id.recyclerView);
-        tvEmpty = view.findViewById(R.id.tvEmpty);
 
         TextView tvTitle = view.findViewById(R.id.tvTitle);
         tvTitle.setText(R.string.riders);
+
+        emptyStateHelper = new EmptyStateHelper(view);
 
         view.findViewById(R.id.fab).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), PendingRidersActivity.class)));
@@ -70,6 +72,8 @@ public class UsersFragment extends Fragment {
 
     private void loadRiders() {
         swipeRefresh.setRefreshing(true);
+        emptyStateHelper.hide();
+
         ApiClient.getApiService().getApprovedRiders().enqueue(new Callback<ApiResponse<List<RiderResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<RiderResponse>>> call,
@@ -79,14 +83,35 @@ public class UsersFragment extends Fragment {
                     riderList.clear();
                     riderList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(riderList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (riderList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        emptyStateHelper.show(
+                                "No Riders",
+                                "No riders have registered yet.\nThey will appear here after approval.",
+                                "View Pending",
+                                v -> startActivity(new Intent(requireContext(), PendingRidersActivity.class))
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<RiderResponse>>> call, Throwable t) {
                 swipeRefresh.setRefreshing(false);
-                Toast.makeText(requireContext(), "Failed to load riders", Toast.LENGTH_SHORT).show();
+                if (riderList.isEmpty()) {
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load riders.\nPlease check your connection.",
+                            "Try Again",
+                            v -> loadRiders()
+                    );
+                } else {
+                    Toast.makeText(requireContext(), "Failed to refresh", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

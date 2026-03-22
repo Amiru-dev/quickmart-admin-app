@@ -2,7 +2,6 @@ package com.sparkflow.quickmart.admin.ui.notifications;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,6 +15,7 @@ import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.NotificationResponse;
 import com.sparkflow.quickmart.admin.data.preferences.PreferenceManager;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,9 +27,10 @@ import retrofit2.Response;
 public class NotificationsActivity extends AppCompatActivity {
 
     private RecyclerView recyclerView;
-    private TextView tvEmpty;
     private NotificationAdapter adapter;
     private List<NotificationResponse> notifList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
+    private View btnMarkAll;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,17 +41,21 @@ public class NotificationsActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         recyclerView = findViewById(R.id.recyclerView);
-        tvEmpty = findViewById(R.id.tvEmpty);
+        btnMarkAll = findViewById(R.id.btnMarkAll);
 
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new NotificationAdapter(this, notifList);
         recyclerView.setAdapter(adapter);
 
-        findViewById(R.id.btnMarkAll).setOnClickListener(v -> markAllRead());
+        emptyStateHelper = new EmptyStateHelper(findViewById(android.R.id.content));
+
+        btnMarkAll.setOnClickListener(v -> markAllRead());
         loadNotifications();
     }
 
     private void loadNotifications() {
+        if (emptyStateHelper != null) emptyStateHelper.hide();
+
         long userId = PreferenceManager.getInstance().getUserId();
         ApiClient.getApiService().getNotifications(userId).enqueue(new Callback<ApiResponse<List<NotificationResponse>>>() {
             @Override
@@ -60,13 +65,38 @@ public class NotificationsActivity extends AppCompatActivity {
                     notifList.clear();
                     notifList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(notifList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (notifList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        btnMarkAll.setVisibility(View.GONE);
+                        emptyStateHelper.show(
+                                "All Caught Up! 🎉",
+                                "You have no notifications right now.\nWe'll notify you when something happens.",
+                                "Refresh",
+                                v -> loadNotifications()
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        btnMarkAll.setVisibility(View.VISIBLE);
+                        emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<NotificationResponse>>> call, Throwable t) {
-                Toast.makeText(NotificationsActivity.this, "Failed", Toast.LENGTH_SHORT).show();
+                if (notifList.isEmpty()) {
+                    recyclerView.setVisibility(View.GONE);
+                    btnMarkAll.setVisibility(View.GONE);
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load notifications.\nPlease check your connection.",
+                            "Try Again",
+                            v -> loadNotifications()
+                    );
+                } else {
+                    Toast.makeText(NotificationsActivity.this, "Failed to refresh", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

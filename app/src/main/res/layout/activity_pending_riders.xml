@@ -32,15 +32,9 @@
                 android:clipToPadding="false"
                 android:padding="12dp" />
 
-            <TextView
-                android:id="@+id/tvEmpty"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="No pending riders"
-                android:textColor="@color/text_secondary_light"
-                android:textSize="16sp"
-                android:visibility="gone" />
+            <!-- Modern empty state -->
+            <include layout="@layout/layout_empty_state" />
+
         </FrameLayout>
     </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 </LinearLayout>

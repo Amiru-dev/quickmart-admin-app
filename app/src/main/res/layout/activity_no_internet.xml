@@ -8,10 +8,10 @@
 
     <ImageView
         android:id="@+id/ivNoInternet"
-        android:layout_width="150dp"
-        android:layout_height="150dp"
+        android:layout_width="180dp"
+        android:layout_height="180dp"
         android:contentDescription="No Internet"
-        android:src="@android:drawable/ic_dialog_alert"
+        android:src="@drawable/ic_no_internet"
         app:layout_constraintBottom_toTopOf="@id/tvTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

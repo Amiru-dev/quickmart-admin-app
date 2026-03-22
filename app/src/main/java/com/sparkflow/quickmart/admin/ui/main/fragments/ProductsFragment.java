@@ -21,6 +21,7 @@ import com.sparkflow.quickmart.admin.data.api.ApiClient;
 import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.ProductResponse;
 import com.sparkflow.quickmart.admin.ui.product.AddEditProductActivity;
+import com.sparkflow.quickmart.admin.util.EmptyStateHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,9 +34,9 @@ public class ProductsFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private SwipeRefreshLayout swipeRefresh;
-    private TextView tvEmpty;
     private ProductAdapter adapter;
     private List<ProductResponse> productList = new ArrayList<>();
+    private EmptyStateHelper emptyStateHelper;
 
     @Nullable
     @Override
@@ -50,10 +51,11 @@ public class ProductsFragment extends Fragment {
 
         swipeRefresh = view.findViewById(R.id.swipeRefresh);
         recyclerView = view.findViewById(R.id.recyclerView);
-        tvEmpty = view.findViewById(R.id.tvEmpty);
 
         TextView tvTitle = view.findViewById(R.id.tvTitle);
         tvTitle.setText(R.string.products);
+
+        emptyStateHelper = new EmptyStateHelper(view);
 
         view.findViewById(R.id.fab).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AddEditProductActivity.class)));
@@ -70,6 +72,8 @@ public class ProductsFragment extends Fragment {
 
     private void loadProducts() {
         swipeRefresh.setRefreshing(true);
+        emptyStateHelper.hide();
+
         ApiClient.getApiService().getAllProducts().enqueue(new Callback<ApiResponse<List<ProductResponse>>>() {
             @Override
             public void onResponse(Call<ApiResponse<List<ProductResponse>>> call,
@@ -79,14 +83,35 @@ public class ProductsFragment extends Fragment {
                     productList.clear();
                     productList.addAll(response.body().getData());
                     adapter.notifyDataSetChanged();
-                    tvEmpty.setVisibility(productList.isEmpty() ? View.VISIBLE : View.GONE);
+
+                    if (productList.isEmpty()) {
+                        recyclerView.setVisibility(View.GONE);
+                        emptyStateHelper.show(
+                                "No Products",
+                                "Add your first product to\nstart selling.",
+                                "Add Product",
+                                v -> startActivity(new Intent(requireContext(), AddEditProductActivity.class))
+                        );
+                    } else {
+                        recyclerView.setVisibility(View.VISIBLE);
+                        emptyStateHelper.hide();
+                    }
                 }
             }
 
             @Override
             public void onFailure(Call<ApiResponse<List<ProductResponse>>> call, Throwable t) {
                 swipeRefresh.setRefreshing(false);
-                Toast.makeText(requireContext(), "Failed to load products", Toast.LENGTH_SHORT).show();
+                if (productList.isEmpty()) {
+                    emptyStateHelper.show(
+                            "Connection Error",
+                            "Could not load products.\nPlease check your connection.",
+                            "Try Again",
+                            v -> loadProducts()
+                    );
+                } else {
+                    Toast.makeText(requireContext(), "Failed to refresh", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }
