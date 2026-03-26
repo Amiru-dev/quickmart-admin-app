@@ -1,7 +1,7 @@
 package com.sparkflow.quickmart.admin.util;
 
 public class Constants {
-    public static final String BASE_URL = "http://192.168.1.5:8080/api/";
+    public static final String BASE_URL = "http://192.168.1.3:8080/api/";
     public static final String CURRENCY = "LKR";
 
     public static final double SHOP_LAT = 6.9271;
