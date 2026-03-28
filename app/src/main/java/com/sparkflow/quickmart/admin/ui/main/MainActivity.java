@@ -1,15 +1,23 @@
 package com.sparkflow.quickmart.admin.ui.main;
 
-import android.content.Intent;
+import android.Manifest;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
 import android.hardware.SensorManager;
 import android.net.ConnectivityManager;
+import android.os.Build;
 import android.os.Bundle;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
@@ -20,7 +28,10 @@ import com.sparkflow.quickmart.admin.ui.main.fragments.OrdersFragment;
 import com.sparkflow.quickmart.admin.ui.main.fragments.ProductsFragment;
 import com.sparkflow.quickmart.admin.ui.main.fragments.SettingsFragment;
 import com.sparkflow.quickmart.admin.ui.main.fragments.UsersFragment;
-import com.sparkflow.quickmart.admin.ui.noInternet.NoInternetActivity;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
 
@@ -30,6 +41,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     private Sensor proximitySensor;
     private Sensor lightSensor;
     private Fragment activeFragment;
+    private ActivityResultLauncher<String[]> permissionLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +50,8 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
         initViews();
         setupBottomNav();
+        setupPermissionLauncher();
+        checkAndRequestPermissions();
         setupSensors();
         registerNetworkReceiver();
 
@@ -45,6 +59,85 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             loadFragment(new DashboardFragment());
         }
     }
+
+    // ─── Permission Handling ─────────────────────────────────────────────
+
+    private void setupPermissionLauncher() {
+        permissionLauncher = registerForActivityResult(
+                new ActivityResultContracts.RequestMultiplePermissions(),
+                results -> {
+                    List<String> deniedPermissions = new ArrayList<>();
+                    for (Map.Entry<String, Boolean> entry : results.entrySet()) {
+                        if (!entry.getValue()) {
+                            deniedPermissions.add(entry.getKey());
+                        }
+                    }
+                    if (!deniedPermissions.isEmpty()) {
+                        handleDeniedPermissions(deniedPermissions);
+                    }
+                }
+        );
+    }
+
+    private void checkAndRequestPermissions() {
+        List<String> permissionsNeeded = new ArrayList<>();
+
+        // CAMERA
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsNeeded.add(Manifest.permission.CAMERA);
+        }
+
+        // CALL_PHONE
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CALL_PHONE)
+                != PackageManager.PERMISSION_GRANTED) {
+            permissionsNeeded.add(Manifest.permission.CALL_PHONE);
+        }
+
+        // POST_NOTIFICATIONS
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNeeded.add(Manifest.permission.POST_NOTIFICATIONS);
+            }
+        }
+
+        // READ_MEDIA_IMAGES
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+                    != PackageManager.PERMISSION_GRANTED) {
+                permissionsNeeded.add(Manifest.permission.READ_MEDIA_IMAGES);
+            }
+        }
+
+        if (!permissionsNeeded.isEmpty()) {
+            permissionLauncher.launch(permissionsNeeded.toArray(new String[0]));
+        }
+    }
+
+    private void handleDeniedPermissions(List<String> deniedPermissions) {
+        boolean shouldShowRationale = false;
+        for (String permission : deniedPermissions) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale(this, permission)) {
+                shouldShowRationale = true;
+                break;
+            }
+        }
+
+        if (shouldShowRationale) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Permissions Required")
+                    .setMessage("Some permissions are needed for full app functionality including camera, notifications, and phone calls.")
+                    .setPositiveButton("Grant", (dialog, which) -> {
+                        permissionLauncher.launch(deniedPermissions.toArray(new String[0]));
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .setCancelable(false)
+                    .show();
+        }
+    }
+
+    // ─── Views & Navigation ──────────────────────────────────────────────
 
     private void initViews() {
         bottomNav = findViewById(R.id.bottomNav);
@@ -83,20 +176,6 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
                 .commit();
     }
 
-    private void setupSensors() {
-        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
-        if (sensorManager != null) {
-            proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
-            lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
-        }
-    }
-
-    private void registerNetworkReceiver() {
-        networkReceiver = new NetworkChangeReceiver();
-        IntentFilter filter = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
-        registerReceiver(networkReceiver, filter);
-    }
-
     public void navigateToOrders() {
         bottomNav.setSelectedItemId(R.id.nav_orders);
     }
@@ -107,6 +186,16 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
 
     public void navigateToUsers() {
         bottomNav.setSelectedItemId(R.id.nav_users);
+    }
+
+    // ─── Sensors ─────────────────────────────────────────────────────────
+
+    private void setupSensors() {
+        sensorManager = (SensorManager) getSystemService(SENSOR_SERVICE);
+        if (sensorManager != null) {
+            proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
+            lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
+        }
     }
 
     @Override
@@ -124,11 +213,9 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
 
             if (lux < 10 && currentMode != android.content.res.Configuration.UI_MODE_NIGHT_YES) {
-                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES);
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
             } else if (lux > 50 && currentMode != android.content.res.Configuration.UI_MODE_NIGHT_NO) {
-                androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(
-                        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO);
+                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
             }
         }
     }
@@ -136,6 +223,16 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
     }
+
+    // ─── Network Receiver ────────────────────────────────────────────────
+
+    private void registerNetworkReceiver() {
+        networkReceiver = new NetworkChangeReceiver();
+        IntentFilter filter = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
+        registerReceiver(networkReceiver, filter);
+    }
+
+    // ─── Lifecycle ───────────────────────────────────────────────────────
 
     @Override
     protected void onResume() {
