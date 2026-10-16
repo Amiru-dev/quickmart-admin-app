@@ -84,6 +84,10 @@ public class AddEditProductActivity extends AppCompatActivity {
             btnDelete.setVisibility(View.VISIBLE);
         } else {
             toolbar.setTitle(R.string.add_product);
+            String initialBarcode = getIntent().getStringExtra(Constants.EXTRA_BARCODE);
+            if (initialBarcode != null && !initialBarcode.trim().isEmpty()) {
+                etBarcode.setText(initialBarcode.trim());
+            }
         }
 
         findViewById(R.id.imageContainer).setOnClickListener(v -> showImagePicker());

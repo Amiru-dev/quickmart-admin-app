@@ -46,6 +46,13 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
         holder.tvPrice.setText("LKR " + (product.getPrice() != null ? product.getPrice().toPlainString() : "0"));
         holder.tvStock.setText("Stock: " + (product.getStockQuantity() != null ? product.getStockQuantity() : 0));
 
+        if (product.getBarcode() != null && !product.getBarcode().trim().isEmpty()) {
+            holder.tvBarcode.setVisibility(View.VISIBLE);
+            holder.tvBarcode.setText("🏷️ " + product.getBarcode());
+        } else {
+            holder.tvBarcode.setVisibility(View.GONE);
+        }
+
         Glide.with(context).load(product.getImageUrl())
                 .placeholder(android.R.drawable.ic_menu_gallery)
                 .into(holder.ivProduct);
@@ -65,7 +72,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
     static class ViewHolder extends RecyclerView.ViewHolder {
         CardView card;
         ImageView ivProduct;
-        TextView tvName, tvCategory, tvPrice, tvStock;
+        TextView tvName, tvCategory, tvPrice, tvStock, tvBarcode;
 
         ViewHolder(View v) {
             super(v);
@@ -75,6 +82,7 @@ public class ProductAdapter extends RecyclerView.Adapter<ProductAdapter.ViewHold
             tvCategory = v.findViewById(R.id.tvCategory);
             tvPrice = v.findViewById(R.id.tvPrice);
             tvStock = v.findViewById(R.id.tvStock);
+            tvBarcode = v.findViewById(R.id.tvBarcode);
         }
     }
 }

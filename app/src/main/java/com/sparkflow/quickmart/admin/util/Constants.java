@@ -13,6 +13,7 @@ public class Constants {
     public static final String EXTRA_CATEGORY_ID = "category_id";
     public static final String EXTRA_CATEGORY_NAME = "category_name";
     public static final String EXTRA_RIDER_ID = "rider_id";
+    public static final String EXTRA_BARCODE = "barcode";
 
     public static final String CHANNEL_ORDERS = "admin_orders_channel";
     public static final String CHANNEL_SYSTEM = "admin_system_channel";

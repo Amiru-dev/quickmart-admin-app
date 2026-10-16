@@ -265,4 +265,58 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             }
         }
     }
+
+    // ─── Bluetooth Barcode Scanner Dispatch ───────────────────────────────
+    private final StringBuilder barcodeBuffer = new StringBuilder();
+    private long lastBarcodeCharTime = 0;
+
+    @Override
+    public boolean dispatchKeyEvent(android.view.KeyEvent event) {
+        android.view.View currentFocus = getCurrentFocus();
+        boolean isInputFocused = currentFocus instanceof android.widget.EditText;
+
+        androidx.fragment.app.Fragment targetFrag = getSupportFragmentManager().findFragmentById(R.id.fragmentContainer);
+        if (targetFrag == null) {
+            targetFrag = activeFragment;
+        }
+
+        if (!isInputFocused && targetFrag instanceof com.sparkflow.quickmart.admin.util.BarcodeScanReceiver) {
+            int action = event.getAction();
+            int keyCode = event.getKeyCode();
+
+            if (action == android.view.KeyEvent.ACTION_DOWN) {
+                long now = System.currentTimeMillis();
+
+                // If gap between characters is more than 400ms, start a fresh buffer
+                if (now - lastBarcodeCharTime > 400) {
+                    barcodeBuffer.setLength(0);
+                }
+                lastBarcodeCharTime = now;
+
+                if (keyCode == android.view.KeyEvent.KEYCODE_ENTER) {
+                    String scannedCode = barcodeBuffer.toString().trim();
+                    barcodeBuffer.setLength(0);
+                    if (!scannedCode.isEmpty()) {
+                        ((com.sparkflow.quickmart.admin.util.BarcodeScanReceiver) targetFrag).onBarcodeScanned(scannedCode);
+                        return true;
+                    }
+                } else {
+                    char unicodeChar = (char) event.getUnicodeChar();
+                    if (Character.isLetterOrDigit(unicodeChar) || unicodeChar == '-' || unicodeChar == '_') {
+                        barcodeBuffer.append(unicodeChar);
+                        return true;
+                    }
+                }
+            } else if (action == android.view.KeyEvent.ACTION_UP) {
+                if (keyCode == android.view.KeyEvent.KEYCODE_ENTER) {
+                    return true;
+                }
+                char unicodeChar = (char) event.getUnicodeChar();
+                if (Character.isLetterOrDigit(unicodeChar) || unicodeChar == '-' || unicodeChar == '_') {
+                    return true;
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
 }
