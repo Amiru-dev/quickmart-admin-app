@@ -30,6 +30,7 @@ import com.sparkflow.quickmart.admin.data.model.DashboardResponse;
 import com.sparkflow.quickmart.admin.data.preferences.PreferenceManager;
 import com.sparkflow.quickmart.admin.sensor.ShakeDetector;
 import com.sparkflow.quickmart.admin.ui.analytics.AnalyticsActivity;
+import com.sparkflow.quickmart.admin.ui.report.ReportActivity;
 import com.sparkflow.quickmart.admin.ui.category.CategoriesActivity;
 import com.sparkflow.quickmart.admin.ui.main.MainActivity;
 import com.sparkflow.quickmart.admin.ui.notifications.NotificationsActivity;
@@ -127,6 +128,12 @@ public class DashboardFragment extends Fragment {
 
         view.findViewById(R.id.actionAnalytics).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AnalyticsActivity.class)));
+
+        View actionReports = view.findViewById(R.id.actionReports);
+        if (actionReports != null) {
+            actionReports.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), ReportActivity.class)));
+        }
     }
 
     private void setupSwipeRefresh() {

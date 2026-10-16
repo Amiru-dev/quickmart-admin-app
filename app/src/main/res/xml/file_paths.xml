@@ -12,4 +12,7 @@
     <cache-path
         name="internal_cache"
         path="." />
+    <external-path
+        name="downloads"
+        path="Download/" />
 </paths>

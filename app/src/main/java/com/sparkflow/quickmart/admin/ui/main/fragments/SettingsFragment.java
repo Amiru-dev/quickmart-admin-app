@@ -21,6 +21,7 @@ import com.sparkflow.quickmart.admin.data.model.ApiResponse;
 import com.sparkflow.quickmart.admin.data.model.UpdateSettingRequest;
 import com.sparkflow.quickmart.admin.data.preferences.PreferenceManager;
 import com.sparkflow.quickmart.admin.ui.analytics.AnalyticsActivity;
+import com.sparkflow.quickmart.admin.ui.report.ReportActivity;
 import com.sparkflow.quickmart.admin.ui.auth.LoginActivity;
 import com.sparkflow.quickmart.admin.ui.notifications.NotificationsActivity;
 
@@ -60,6 +61,10 @@ public class SettingsFragment extends Fragment {
 
         btnAnalytics.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), AnalyticsActivity.class)));
+
+        View btnReports = view.findViewById(R.id.btnReports);
+        btnReports.setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), ReportActivity.class)));
 
         btnLogout.setOnClickListener(v -> showLogoutDialog());
     }

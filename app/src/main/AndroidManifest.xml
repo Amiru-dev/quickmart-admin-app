@@ -74,6 +74,9 @@
         <!-- Analytics -->
         <activity android:name=".ui.analytics.AnalyticsActivity" />
 
+        <!-- Reports -->
+        <activity android:name=".ui.report.ReportActivity" />
+
         <!-- Notifications -->
         <activity android:name=".ui.notifications.NotificationsActivity" />
 
