@@ -2,6 +2,16 @@
 
 An Android administration app for managing the QuickMart store, built in Java with Material Design 3 and Firebase.
 
+## Screenshots
+
+| Login | Dashboard | Orders | Analytics |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/admin_login.jpg" width="200" alt="Admin Login" /> | <img src="docs/screenshots/admin_dashboard_1.jpg" width="200" alt="Admin Dashboard" /> | <img src="docs/screenshots/admin_orders.png" width="200" alt="Order Management" /> | <img src="docs/screenshots/admin_analytics.jpg" width="200" alt="Revenue & Order Analytics" /> |
+
+| Categories | Add Product | Riders | Pending Approval |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/admin_categories.png" width="200" alt="Category Management" /> | <img src="docs/screenshots/admin_add_product.jpg" width="200" alt="Add Product" /> | <img src="docs/screenshots/admin_riders.png" width="200" alt="Riders" /> | <img src="docs/screenshots/admin_pending_riders.png" width="200" alt="Pending Rider Approval" /> |
+
 ## Features
 
 - **Dashboard & Analytics:** Store revenue and order statistics overview with charts (`MPAndroidChart`).
