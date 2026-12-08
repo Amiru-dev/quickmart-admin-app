@@ -31,6 +31,11 @@ local.properties
 .env
 secrets.properties
 
+# === Firebase ===
+google-services.json
+**/google-services.json
+GoogleService-Info.plist
+
 # === OS ===
 Thumbs.db
 desktop.ini
